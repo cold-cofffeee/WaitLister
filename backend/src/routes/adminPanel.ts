@@ -19,11 +19,12 @@ router.use(requireAdmin);
 // GET /admin/panel/analytics — Platform-wide metrics + chart data
 router.get("/analytics", async (_req: AuthRequest, res: Response) => {
   try {
-    const [usersR, projectsR, signupsR, referralsR] = await Promise.all([
+    const [usersR, projectsR, signupsR, referralsR, errors24hR] = await Promise.all([
       db.execute("SELECT COUNT(*) AS c FROM users"),
       db.execute("SELECT COUNT(*) AS c FROM projects"),
       db.execute("SELECT COUNT(*) AS c FROM waitlist_entries"),
       db.execute("SELECT COALESCE(SUM(referral_count), 0) AS c FROM waitlist_entries"),
+      db.execute("SELECT COUNT(*) AS c FROM errors WHERE created_at >= datetime('now', '-24 hours')"),
     ]);
 
     // Signups per day (last 30 days)
@@ -59,6 +60,7 @@ router.get("/analytics", async (_req: AuthRequest, res: Response) => {
         projects: Number(projectsR.rows[0].c),
         signups: Number(signupsR.rows[0].c),
         referrals: Number(referralsR.rows[0].c),
+        errors_24h: Number(errors24hR.rows[0].c),
       },
       charts: {
         signups_per_day: signupsPerDay.rows.map((r) => ({ day: r.day, count: Number(r.count) })),
@@ -397,7 +399,70 @@ router.get("/activity", async (_req: AuthRequest, res: Response) => {
 });
 
 // ═══════════════════════════════════════════════════════
-// 7. SYSTEM HEALTH
+// 7. ERROR LOG MANAGEMENT
+// ═══════════════════════════════════════════════════════
+
+// GET /admin/panel/errors — List errors with pagination & filter
+router.get("/errors", async (req: AuthRequest, res: Response) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 20));
+    const filter = (req.query.filter as string) || "all"; // all | unresolved | resolved
+    const offset = (page - 1) * limit;
+
+    let where = "";
+    if (filter === "unresolved") where = " WHERE resolved = 0";
+    else if (filter === "resolved") where = " WHERE resolved = 1";
+
+    const countR = await db.execute(`SELECT COUNT(*) AS c FROM errors${where}`);
+    const dataR = await db.execute({
+      sql: `SELECT id, message, stack, route, method, resolved, created_at FROM errors${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+      args: [limit, offset],
+    });
+
+    res.json({
+      errors: dataR.rows,
+      pagination: {
+        page,
+        limit,
+        total: Number(countR.rows[0].c),
+        pages: Math.ceil(Number(countR.rows[0].c) / limit),
+      },
+    });
+  } catch (err) {
+    console.error("Admin errors list error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// PATCH /admin/panel/errors/:id/resolve — Mark/unmark as resolved
+router.patch("/errors/:id/resolve", async (req: AuthRequest, res: Response) => {
+  try {
+    const errorId = parseInt(req.params.id);
+    const { resolved } = req.body;
+    const val = resolved ? 1 : 0;
+    await db.execute({ sql: "UPDATE errors SET resolved = ? WHERE id = ?", args: [val, errorId] });
+    res.json({ message: resolved ? "Marked as resolved" : "Marked as unresolved" });
+  } catch (err) {
+    console.error("Admin resolve error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// DELETE /admin/panel/errors/:id — Delete an error log
+router.delete("/errors/:id", async (req: AuthRequest, res: Response) => {
+  try {
+    const errorId = parseInt(req.params.id);
+    await db.execute({ sql: "DELETE FROM errors WHERE id = ?", args: [errorId] });
+    res.json({ message: "Error log deleted" });
+  } catch (err) {
+    console.error("Admin delete error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+// 8. SYSTEM HEALTH
 // ═══════════════════════════════════════════════════════
 
 const serverStartTime = Date.now();

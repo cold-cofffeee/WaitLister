@@ -7,6 +7,7 @@ import authRoutes from "./routes/auth";
 import projectRoutes from "./routes/projects";
 import waitlistRoutes, { adminRouter } from "./routes/waitlist";
 import adminPanelRoutes from "./routes/adminPanel";
+import { errorLogger } from "./middleware/errorLogger";
 
 const app = express();
 
@@ -40,6 +41,9 @@ app.use("/admin", adminRouter);app.use("/admin/panel", adminPanelRoutes);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
+
+// ── Error Logging (must be after all routes) ────────
+app.use(errorLogger);
 
 // ── Start Server ────────────────────────────────────
 app.listen(config.port, () => {

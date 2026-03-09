@@ -128,7 +128,7 @@ export interface Pagination {
 }
 
 export interface AdminAnalytics {
-  totals: { users: number; projects: number; signups: number; referrals: number };
+  totals: { users: number; projects: number; signups: number; referrals: number; errors_24h: number };
   charts: {
     signups_per_day: { day: string; count: number }[];
     projects_per_day: { day: string; count: number }[];
@@ -251,4 +251,31 @@ export function getSystemHealth() {
 // Activity Feed
 export function getActivityFeed() {
   return request<ActivityFeed>("/admin/panel/activity");
+}
+
+// ── Error Logs ──────────────────────────────────────
+export interface ErrorLog {
+  id: number;
+  message: string;
+  stack: string | null;
+  route: string;
+  method: string;
+  resolved: number;
+  created_at: string;
+}
+
+export function getAdminErrors(page = 1, filter: "all" | "unresolved" | "resolved" = "all") {
+  const params = new URLSearchParams({ page: String(page), limit: "20", filter });
+  return request<{ errors: ErrorLog[]; pagination: Pagination }>(`/admin/panel/errors?${params}`);
+}
+
+export function resolveError(id: number, resolved: boolean) {
+  return request<{ message: string }>(`/admin/panel/errors/${id}/resolve`, {
+    method: "PATCH",
+    body: JSON.stringify({ resolved }),
+  });
+}
+
+export function deleteError(id: number) {
+  return request<{ message: string }>(`/admin/panel/errors/${id}`, { method: "DELETE" });
 }

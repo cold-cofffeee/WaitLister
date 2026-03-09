@@ -10,6 +10,10 @@ const alterMigrations = [
     name: "add_role_to_users",
     sql: `ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'`,
   },
+  {
+    name: "add_resolved_to_errors",
+    sql: `ALTER TABLE errors ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0`,
+  },
 ];
 
 async function migrate() {

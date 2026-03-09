@@ -66,11 +66,12 @@ export default function AdminDashboard() {
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard label="Total Users" value={totals.users} color="text-blue-600 dark:text-blue-400" />
         <StatCard label="Total Projects" value={totals.projects} color="text-violet-600 dark:text-violet-400" />
         <StatCard label="Total Signups" value={totals.signups} color="text-emerald-600 dark:text-emerald-400" />
         <StatCard label="Total Referrals" value={totals.referrals} color="text-amber-600 dark:text-amber-400" />
+        <StatCard label="Errors (24h)" value={totals.errors_24h} color={totals.errors_24h > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"} />
       </div>
 
       {/* Charts */}

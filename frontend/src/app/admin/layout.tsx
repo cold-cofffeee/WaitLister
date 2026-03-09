@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/admin/users", label: "Users", icon: "👥" },
   { href: "/admin/projects", label: "Projects", icon: "📁" },
   { href: "/admin/waitlists", label: "Waitlists", icon: "📋" },
+  { href: "/admin/errors", label: "Errors", icon: "⚠️" },
   { href: "/admin/status", label: "System Status", icon: "🖥️" },
 ];
 
