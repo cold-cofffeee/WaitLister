@@ -17,7 +17,7 @@ function generateReferralCode(): string {
 // ── POST /waitlist/:slug/join — Join a waitlist ─────
 router.post("/:slug/join", validate(waitlistJoinSchema), async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const slug = req.params.slug as string;
     const { email, ref } = req.body;
 
     // Look up the project
@@ -119,7 +119,7 @@ router.post("/:slug/join", validate(waitlistJoinSchema), async (req: Request, re
 // ── GET /waitlist/:slug/leaderboard — Public leaderboard ─
 router.get("/:slug/leaderboard", async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const slug = req.params.slug as string;
 
     const projectResult = await db.execute({
       sql: "SELECT id, name, description, logo_url FROM projects WHERE slug = ?",
@@ -180,7 +180,7 @@ router.get("/:slug/leaderboard", async (req: Request, res: Response) => {
 // ── GET /waitlist/:slug/info — Public project info for the waitlist page ─
 router.get("/:slug/info", async (req: Request, res: Response) => {
   try {
-    const { slug } = req.params;
+    const slug = req.params.slug as string;
 
     const projectResult = await db.execute({
       sql: "SELECT id, name, description, logo_url FROM projects WHERE slug = ?",
@@ -221,7 +221,7 @@ adminRouter.use(authMiddleware);
 
 adminRouter.get("/export/:slug", async (req: AuthRequest, res: Response) => {
   try {
-    const { slug } = req.params;
+    const slug = req.params.slug as string;
     const userId = req.userId!;
 
     // Verify ownership

@@ -68,7 +68,7 @@ router.get("/", async (req: AuthRequest, res: Response) => {
 router.get("/:slug", async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const { slug } = req.params;
+    const slug = req.params.slug as string;
 
     const result = await db.execute({
       sql: `SELECT p.*, 

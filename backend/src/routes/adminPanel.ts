@@ -120,7 +120,7 @@ router.get("/users", async (req: AuthRequest, res: Response) => {
 // DELETE /admin/panel/users/:id — Delete a user
 router.delete("/users/:id", async (req: AuthRequest, res: Response) => {
   try {
-    const userId = parseInt(req.params.id);
+    const userId = parseInt(req.params.id as string);
     if (userId === req.userId) {
       res.status(400).json({ error: "Cannot delete yourself" });
       return;
@@ -141,7 +141,7 @@ router.delete("/users/:id", async (req: AuthRequest, res: Response) => {
 // PATCH /admin/panel/users/:id/role — Promote/demote a user
 router.patch("/users/:id/role", async (req: AuthRequest, res: Response) => {
   try {
-    const userId = parseInt(req.params.id);
+    const userId = parseInt(req.params.id as string);
     const { role } = req.body;
 
     if (!["admin", "user"].includes(role)) {
@@ -166,7 +166,7 @@ router.patch("/users/:id/role", async (req: AuthRequest, res: Response) => {
 // GET /admin/panel/users/:id/projects — View user's projects
 router.get("/users/:id/projects", async (req: AuthRequest, res: Response) => {
   try {
-    const userId = parseInt(req.params.id);
+    const userId = parseInt(req.params.id as string);
 
     const result = await db.execute({
       sql: `SELECT p.*,
@@ -232,7 +232,7 @@ router.get("/projects", async (req: AuthRequest, res: Response) => {
 // DELETE /admin/panel/projects/:id — Delete a project and its waitlist
 router.delete("/projects/:id", async (req: AuthRequest, res: Response) => {
   try {
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.id as string);
     await db.execute({ sql: "DELETE FROM waitlist_entries WHERE project_id = ?", args: [projectId] });
     await db.execute({ sql: "DELETE FROM projects WHERE id = ?", args: [projectId] });
     res.json({ message: "Project deleted" });
@@ -245,7 +245,7 @@ router.delete("/projects/:id", async (req: AuthRequest, res: Response) => {
 // GET /admin/panel/projects/:id/stats — Detailed project stats
 router.get("/projects/:id/stats", async (req: AuthRequest, res: Response) => {
   try {
-    const projectId = parseInt(req.params.id);
+    const projectId = parseInt(req.params.id as string);
 
     const [projectR, signupsR, referralsR, topR] = await Promise.all([
       db.execute({ sql: "SELECT p.*, u.email AS owner_email FROM projects p JOIN users u ON p.user_id = u.id WHERE p.id = ?", args: [projectId] }),
@@ -318,7 +318,7 @@ router.get("/waitlist", async (req: AuthRequest, res: Response) => {
 // DELETE /admin/panel/waitlist/:id — Delete a waitlist entry (spam removal)
 router.delete("/waitlist/:id", async (req: AuthRequest, res: Response) => {
   try {
-    const entryId = parseInt(req.params.id);
+    const entryId = parseInt(req.params.id as string);
     await db.execute({ sql: "DELETE FROM waitlist_entries WHERE id = ?", args: [entryId] });
     res.json({ message: "Entry deleted" });
   } catch (err) {
@@ -334,7 +334,7 @@ router.delete("/waitlist/:id", async (req: AuthRequest, res: Response) => {
 // POST /admin/panel/impersonate/:userId — Generate temp JWT for a user
 router.post("/impersonate/:userId", async (req: AuthRequest, res: Response) => {
   try {
-    const targetId = parseInt(req.params.userId);
+    const targetId = parseInt(req.params.userId as string);
 
     const userR = await db.execute({
       sql: "SELECT id, email, role FROM users WHERE id = ?",
@@ -438,7 +438,7 @@ router.get("/errors", async (req: AuthRequest, res: Response) => {
 // PATCH /admin/panel/errors/:id/resolve — Mark/unmark as resolved
 router.patch("/errors/:id/resolve", async (req: AuthRequest, res: Response) => {
   try {
-    const errorId = parseInt(req.params.id);
+    const errorId = parseInt(req.params.id as string);
     const { resolved } = req.body;
     const val = resolved ? 1 : 0;
     await db.execute({ sql: "UPDATE errors SET resolved = ? WHERE id = ?", args: [val, errorId] });
@@ -452,7 +452,7 @@ router.patch("/errors/:id/resolve", async (req: AuthRequest, res: Response) => {
 // DELETE /admin/panel/errors/:id — Delete an error log
 router.delete("/errors/:id", async (req: AuthRequest, res: Response) => {
   try {
-    const errorId = parseInt(req.params.id);
+    const errorId = parseInt(req.params.id as string);
     await db.execute({ sql: "DELETE FROM errors WHERE id = ?", args: [errorId] });
     res.json({ message: "Error log deleted" });
   } catch (err) {
