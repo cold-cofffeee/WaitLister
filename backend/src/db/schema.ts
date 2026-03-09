@@ -1,0 +1,34 @@
+// SQL statements that define the LaunchList database schema.
+// Turso uses libSQL (SQLite-compatible) so we use SQLite syntax.
+
+export const schema = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    email         TEXT    NOT NULL UNIQUE,
+    password_hash TEXT    NOT NULL,
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS projects (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    name        TEXT    NOT NULL,
+    description TEXT    NOT NULL DEFAULT '',
+    slug        TEXT    NOT NULL UNIQUE,
+    logo_url    TEXT    NOT NULL DEFAULT '',
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );`,
+
+  `CREATE TABLE IF NOT EXISTS waitlist_entries (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id     INTEGER NOT NULL,
+    email          TEXT    NOT NULL,
+    referral_code  TEXT    NOT NULL UNIQUE,
+    referred_by    TEXT,
+    referral_count INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT    NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    UNIQUE(project_id, email)
+  );`,
+];
