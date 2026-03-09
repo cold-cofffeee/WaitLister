@@ -35,11 +35,11 @@ router.post("/signup", validate(signupSchema), async (req: Request, res: Respons
     const userId = Number(result.lastInsertRowid);
 
     // Generate JWT
-    const token = jwt.sign({ userId, email }, config.jwtSecret, {
+    const token = jwt.sign({ userId, email, role: "user" }, config.jwtSecret, {
       expiresIn: "7d",
     });
 
-    res.status(201).json({ token, user: { id: userId, email } });
+    res.status(201).json({ token, user: { id: userId, email, role: "user" } });
   } catch (err) {
     console.error("Signup error:", err);
     res.status(500).json({ error: "Internal server error" });
@@ -52,7 +52,7 @@ router.post("/login", validate(loginSchema), async (req: Request, res: Response)
     const { email, password } = req.body;
 
     const result = await db.execute({
-      sql: "SELECT id, email, password_hash FROM users WHERE email = ?",
+      sql: "SELECT id, email, password_hash, role FROM users WHERE email = ?",
       args: [email],
     });
 
@@ -71,11 +71,13 @@ router.post("/login", validate(loginSchema), async (req: Request, res: Response)
 
     const userId = Number(user.id);
 
-    const token = jwt.sign({ userId, email }, config.jwtSecret, {
+    const role = (user.role as string) || "user";
+
+    const token = jwt.sign({ userId, email, role }, config.jwtSecret, {
       expiresIn: "7d",
     });
 
-    res.json({ token, user: { id: userId, email } });
+    res.json({ token, user: { id: userId, email, role } });
   } catch (err) {
     console.error("Login error:", err);
     res.status(500).json({ error: "Internal server error" });

@@ -6,6 +6,7 @@ import { config } from "./config";
 import authRoutes from "./routes/auth";
 import projectRoutes from "./routes/projects";
 import waitlistRoutes, { adminRouter } from "./routes/waitlist";
+import adminPanelRoutes from "./routes/adminPanel";
 
 const app = express();
 
@@ -34,8 +35,7 @@ const authLimiter = rateLimit({
 app.use("/auth", authLimiter, authRoutes);
 app.use("/projects", projectRoutes);
 app.use("/waitlist", waitlistRoutes);
-app.use("/admin", adminRouter);
-
+app.use("/admin", adminRouter);app.use("/admin/panel", adminPanelRoutes);
 // Health check
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });

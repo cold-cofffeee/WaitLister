@@ -111,7 +111,144 @@ export function getLeaderboard(slug: string) {
   return request<LeaderboardData>(`/waitlist/${encodeURIComponent(slug)}/leaderboard`);
 }
 
-// ── Admin ───────────────────────────────────────────
+// ── Admin (project owner export) ────────────────────
 export function exportCSV(slug: string) {
   return request<string>(`/admin/export/${encodeURIComponent(slug)}`);
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN PANEL API
+// ═══════════════════════════════════════════════════════
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+}
+
+export interface AdminAnalytics {
+  totals: { users: number; projects: number; signups: number; referrals: number };
+  charts: {
+    signups_per_day: { day: string; count: number }[];
+    projects_per_day: { day: string; count: number }[];
+    users_per_day: { day: string; count: number }[];
+  };
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AdminProject {
+  id: number;
+  user_id: number;
+  name: string;
+  description: string;
+  slug: string;
+  logo_url: string;
+  created_at: string;
+  owner_email: string;
+  total_signups: number;
+  total_referrals: number;
+}
+
+export interface AdminWaitlistEntry {
+  id: number;
+  project_id: number;
+  email: string;
+  referral_code: string;
+  referred_by: string | null;
+  referral_count: number;
+  created_at: string;
+  project_name: string;
+  project_slug: string;
+}
+
+export interface SystemHealth {
+  status: "healthy" | "degraded" | "offline";
+  uptime_seconds: number;
+  uptime_formatted: string;
+  database: { status: "healthy" | "degraded" | "offline"; latency_ms: number };
+  email_service: { status: "healthy" | "degraded" | "offline" };
+  memory: { rss_mb: number; heap_used_mb: number; heap_total_mb: number };
+  cpu: { cores: number; model: string; load_avg_1m: string };
+  node_version: string;
+  timestamp: string;
+}
+
+export interface ActivityFeed {
+  recent_users: { id: number; email: string; created_at: string }[];
+  recent_projects: { id: number; name: string; slug: string; created_at: string }[];
+  recent_signups: { id: number; email: string; referral_count: number; referred_by: string | null; created_at: string; project_name: string; project_slug: string }[];
+}
+
+// Analytics
+export function getAdminAnalytics() {
+  return request<AdminAnalytics>("/admin/panel/analytics");
+}
+
+// Users
+export function getAdminUsers(page = 1, search = "") {
+  const params = new URLSearchParams({ page: String(page), limit: "20" });
+  if (search) params.set("search", search);
+  return request<{ users: AdminUser[]; pagination: Pagination }>(`/admin/panel/users?${params}`);
+}
+
+export function deleteAdminUser(id: number) {
+  return request<{ message: string }>(`/admin/panel/users/${id}`, { method: "DELETE" });
+}
+
+export function updateUserRole(id: number, role: "admin" | "user") {
+  return request<{ message: string }>(`/admin/panel/users/${id}/role`, {
+    method: "PATCH",
+    body: JSON.stringify({ role }),
+  });
+}
+
+export function getUserProjects(id: number) {
+  return request<{ projects: Project[] }>(`/admin/panel/users/${id}/projects`);
+}
+
+// Projects
+export function getAdminProjects(page = 1, search = "") {
+  const params = new URLSearchParams({ page: String(page), limit: "20" });
+  if (search) params.set("search", search);
+  return request<{ projects: AdminProject[]; pagination: Pagination }>(`/admin/panel/projects?${params}`);
+}
+
+export function deleteAdminProject(id: number) {
+  return request<{ message: string }>(`/admin/panel/projects/${id}`, { method: "DELETE" });
+}
+
+// Waitlist
+export function getAdminWaitlist(page = 1, search = "") {
+  const params = new URLSearchParams({ page: String(page), limit: "20" });
+  if (search) params.set("search", search);
+  return request<{ entries: AdminWaitlistEntry[]; pagination: Pagination }>(`/admin/panel/waitlist?${params}`);
+}
+
+export function deleteAdminWaitlistEntry(id: number) {
+  return request<{ message: string }>(`/admin/panel/waitlist/${id}`, { method: "DELETE" });
+}
+
+// Impersonation
+export function impersonateUser(userId: number) {
+  return request<{ token: string; user: { id: number; email: string; role: string } }>(
+    `/admin/panel/impersonate/${userId}`,
+    { method: "POST" }
+  );
+}
+
+// System Health
+export function getSystemHealth() {
+  return request<SystemHealth>("/admin/panel/health");
+}
+
+// Activity Feed
+export function getActivityFeed() {
+  return request<ActivityFeed>("/admin/panel/activity");
 }

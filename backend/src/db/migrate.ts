@@ -4,12 +4,36 @@
 import { db } from "./client";
 import { schema } from "./schema";
 
+// Incremental migrations that ALTER existing tables
+const alterMigrations = [
+  {
+    name: "add_role_to_users",
+    sql: `ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'`,
+  },
+];
+
 async function migrate() {
   console.log("Running database migrations...");
 
+  // Create tables
   for (const statement of schema) {
     await db.execute(statement);
     console.log("  ✓ Executed:", statement.slice(0, 60).replace(/\n/g, " ") + "...");
+  }
+
+  // Run ALTER migrations (skip if column already exists)
+  for (const m of alterMigrations) {
+    try {
+      await db.execute(m.sql);
+      console.log(`  ✓ Migration: ${m.name}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("duplicate column") || msg.includes("already exists")) {
+        console.log(`  ⏭ Skipped (already applied): ${m.name}`);
+      } else {
+        throw err;
+      }
+    }
   }
 
   console.log("Migrations complete.");

@@ -6,6 +6,7 @@ import { config } from "../config";
 export interface AuthRequest extends Request {
   userId?: number;
   userEmail?: string;
+  userRole?: string;
 }
 
 /**
@@ -26,9 +27,11 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     const payload = jwt.verify(token, config.jwtSecret) as {
       userId: number;
       email: string;
+      role?: string;
     };
     req.userId = payload.userId;
     req.userEmail = payload.email;
+    req.userRole = payload.role || "user";
     next();
   } catch {
     res.status(401).json({ error: "Invalid or expired token" });
