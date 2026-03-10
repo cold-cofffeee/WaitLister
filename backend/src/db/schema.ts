@@ -42,4 +42,18 @@ export const schema = [
     resolved   INTEGER NOT NULL DEFAULT 0,
     created_at TEXT    NOT NULL DEFAULT (datetime('now'))
   );`,
+
+  `CREATE TABLE IF NOT EXISTS site_settings (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    site_title       TEXT    NOT NULL DEFAULT 'LaunchList',
+    site_description TEXT    NOT NULL DEFAULT '',
+    meta_keywords    TEXT    NOT NULL DEFAULT '',
+    meta_description TEXT    NOT NULL DEFAULT '',
+    favicon_url      TEXT    NOT NULL DEFAULT '',
+    logo_url         TEXT    NOT NULL DEFAULT '',
+    support_email    TEXT    NOT NULL DEFAULT '',
+    primary_color    TEXT    NOT NULL DEFAULT '#4f46e5',
+    created_at       TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at       TEXT    NOT NULL DEFAULT (datetime('now'))
+  );`,
 ];

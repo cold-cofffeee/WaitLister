@@ -28,3 +28,15 @@ export const waitlistJoinSchema = z.object({
   email: z.string().email("Invalid email address"),
   ref: z.string().optional(), // referral code
 });
+
+// ── Site Settings ───────────────────────────────────
+export const siteSettingsSchema = z.object({
+  site_title:       z.string().min(1).max(200).optional(),
+  site_description: z.string().max(500).optional(),
+  meta_keywords:    z.string().max(500).optional(),
+  meta_description: z.string().max(500).optional(),
+  favicon_url:      z.string().url("Invalid URL").optional().or(z.literal("")),
+  logo_url:         z.string().url("Invalid URL").optional().or(z.literal("")),
+  support_email:    z.string().email("Invalid email").optional().or(z.literal("")),
+  primary_color:    z.string().regex(/^#[0-9a-fA-F]{6}$/, "Must be a valid hex color").optional(),
+});

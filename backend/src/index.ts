@@ -8,6 +8,7 @@ import projectRoutes from "./routes/projects";
 import waitlistRoutes, { adminRouter } from "./routes/waitlist";
 import adminPanelRoutes from "./routes/adminPanel";
 import { errorLogger } from "./middleware/errorLogger";
+import { getSiteSettings } from "./services/siteSettings";
 
 const app = express();
 
@@ -34,6 +35,25 @@ const authLimiter = rateLimit({
 
 // ── Routes ──────────────────────────────────────────
 app.use("/favicon.ico", express.static("../frontend/public/favicon.ico"));
+
+// Public settings — no auth required (used by SSR metadata in Next.js)
+app.get("/public/settings", async (_req, res) => {
+  try {
+    const s = await getSiteSettings();
+    res.json({
+      site_title:       s.site_title,
+      site_description: s.site_description,
+      meta_keywords:    s.meta_keywords,
+      meta_description: s.meta_description,
+      favicon_url:      s.favicon_url,
+      logo_url:         s.logo_url,
+      primary_color:    s.primary_color,
+    });
+  } catch {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 app.use("/auth", authLimiter, authRoutes);
 app.use("/projects", projectRoutes);
 app.use("/waitlist", waitlistRoutes);

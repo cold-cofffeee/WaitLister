@@ -279,3 +279,44 @@ export function resolveError(id: number, resolved: boolean) {
 export function deleteError(id: number) {
   return request<{ message: string }>(`/admin/panel/errors/${id}`, { method: "DELETE" });
 }
+
+// ═══════════════════════════════════════════════════════
+// SITE SETTINGS
+// ═══════════════════════════════════════════════════════
+
+export interface SiteSettings {
+  id: number;
+  site_title: string;
+  site_description: string;
+  meta_keywords: string;
+  meta_description: string;
+  favicon_url: string;
+  logo_url: string;
+  support_email: string;
+  primary_color: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicSettings {
+  site_title: string;
+  site_description: string;
+  meta_keywords: string;
+  meta_description: string;
+  favicon_url: string;
+  logo_url: string;
+  primary_color: string;
+}
+
+export type SiteSettingsInput = Partial<Omit<SiteSettings, "id" | "created_at" | "updated_at">>;
+
+export function getAdminSiteSettings() {
+  return request<{ settings: SiteSettings }>("/admin/panel/settings");
+}
+
+export function updateAdminSiteSettings(data: SiteSettingsInput) {
+  return request<{ settings: SiteSettings }>("/admin/panel/settings", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}

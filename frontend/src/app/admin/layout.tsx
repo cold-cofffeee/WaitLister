@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/admin/waitlists", label: "Waitlists", icon: "📋" },
   { href: "/admin/errors", label: "Errors", icon: "⚠️" },
   { href: "/admin/status", label: "System Status", icon: "🖥️" },
+  { href: "/admin/settings", label: "Settings", icon: "⚙️" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

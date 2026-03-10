@@ -6,21 +6,49 @@ import { Navbar } from "@/components/navbar";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "LaunchList — Viral Waitlist Builder",
-  description: "Create viral waitlist pages for your startup. Collect emails, rank users by referrals, and build hype before launch.",
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-};
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function fetchPublicSettings() {
+  try {
+    const res = await fetch(`${API_URL}/public/settings`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    return res.json() as Promise<{
+      site_title: string;
+      site_description: string;
+      meta_keywords: string;
+      meta_description: string;
+      favicon_url: string;
+      primary_color: string;
+    }>;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await fetchPublicSettings();
+  return {
+    title:       s?.site_title       || "LaunchList — Viral Waitlist Builder",
+    description: s?.meta_description || s?.site_description || "Create viral waitlist pages for your startup. Collect emails, rank users by referrals, and build hype before launch.",
+    keywords:    s?.meta_keywords    || undefined,
+    icons: {
+      icon:     s?.favicon_url || "/favicon.ico",
+      shortcut: s?.favicon_url || "/favicon.ico",
+      apple:    "/apple-touch-icon.png",
+    },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const s = await fetchPublicSettings();
+  const themeColor = s?.primary_color || "#4f46e5";
+
   return (
     <html lang="en">
       <head>
-        <meta name="theme-color" content="#4f46e5" />
+        <meta name="theme-color" content={themeColor} />
       </head>
       <body className={inter.className}>
         <AuthProvider>

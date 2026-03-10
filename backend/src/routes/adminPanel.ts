@@ -5,6 +5,9 @@ import { db } from "../db/client";
 import { config } from "../config";
 import { authMiddleware, AuthRequest } from "../middleware/auth";
 import { requireAdmin } from "../middleware/requireAdmin";
+import { validate } from "../middleware/validate";
+import { getSiteSettings, updateSiteSettings } from "../services/siteSettings";
+import { siteSettingsSchema } from "../validators";
 
 const router = Router();
 
@@ -547,5 +550,31 @@ function formatUptime(ms: number): string {
   parts.push(`${s}s`);
   return parts.join(" ");
 }
+
+// ═══════════════════════════════════════════════════════
+// 9. SITE SETTINGS
+// ═══════════════════════════════════════════════════════
+
+// GET /admin/panel/settings — Retrieve singleton settings row
+router.get("/settings", async (_req: AuthRequest, res: Response) => {
+  try {
+    const settings = await getSiteSettings();
+    res.json({ settings });
+  } catch (err) {
+    console.error("Admin get settings error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// PATCH /admin/panel/settings — Update settings (partial update)
+router.patch("/settings", validate(siteSettingsSchema), async (req: AuthRequest, res: Response) => {
+  try {
+    const settings = await updateSiteSettings(req.body);
+    res.json({ settings });
+  } catch (err) {
+    console.error("Admin update settings error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 export default router;
