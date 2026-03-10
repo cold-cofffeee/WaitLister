@@ -33,6 +33,7 @@ const authLimiter = rateLimit({
 });
 
 // ── Routes ──────────────────────────────────────────
+app.use("/favicon.ico", express.static("../frontend/public/favicon.ico"));
 app.use("/auth", authLimiter, authRoutes);
 app.use("/projects", projectRoutes);
 app.use("/waitlist", waitlistRoutes);
