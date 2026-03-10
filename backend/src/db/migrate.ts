@@ -3,6 +3,7 @@
 
 import { db } from "./client";
 import { schema } from "./schema";
+import { DEFAULT_TEMPLATES } from "./seedTemplates";
 
 // Incremental migrations that ALTER existing tables
 const alterMigrations = [
@@ -40,8 +41,31 @@ async function migrate() {
     }
   }
 
+  // Seed default email templates
+  await seedDefaultTemplates();
+
   console.log("Migrations complete.");
   process.exit(0);
+}
+
+async function seedDefaultTemplates() {
+  for (const t of DEFAULT_TEMPLATES) {
+    try {
+      await db.execute({
+        sql: `INSERT INTO email_templates (name, subject, html_content, text_content, variables)
+              VALUES (?, ?, ?, ?, ?)`,
+        args: [t.name, t.subject, t.html_content, t.text_content, JSON.stringify(t.variables)],
+      });
+      console.log(`  ✓ Seeded template: ${t.name}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("UNIQUE constraint") || msg.includes("already exists")) {
+        console.log(`  ⏭ Template exists already: ${t.name}`);
+      } else {
+        throw err;
+      }
+    }
+  }
 }
 
 migrate().catch((err) => {

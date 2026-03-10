@@ -56,4 +56,15 @@ export const schema = [
     created_at       TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at       TEXT    NOT NULL DEFAULT (datetime('now'))
   );`,
+
+  `CREATE TABLE IF NOT EXISTS email_templates (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL UNIQUE,
+    subject      TEXT    NOT NULL DEFAULT '',
+    html_content TEXT    NOT NULL DEFAULT '',
+    text_content TEXT    NOT NULL DEFAULT '',
+    variables    TEXT    NOT NULL DEFAULT '[]',
+    created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+  );`,
 ];

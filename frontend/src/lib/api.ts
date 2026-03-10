@@ -320,3 +320,56 @@ export function updateAdminSiteSettings(data: SiteSettingsInput) {
     body: JSON.stringify(data),
   });
 }
+
+// ═══════════════════════════════════════════════════════
+// EMAIL TEMPLATES
+// ═══════════════════════════════════════════════════════
+
+export interface EmailTemplate {
+  id: number;
+  name: string;
+  subject: string;
+  html_content: string;
+  text_content: string;
+  variables: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmailTemplateInput {
+  name: string;
+  subject: string;
+  html_content: string;
+  text_content?: string;
+  variables?: string[];
+}
+
+export type EmailTemplateUpdateInput = Partial<EmailTemplateInput>;
+
+export function listEmailTemplates() {
+  return request<{ templates: EmailTemplate[] }>("/admin/email-templates");
+}
+
+export function getEmailTemplate(id: number) {
+  return request<{ template: EmailTemplate }>(`/admin/email-templates/${id}`);
+}
+
+export function createEmailTemplate(data: EmailTemplateInput) {
+  return request<{ template: EmailTemplate }>("/admin/email-templates", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateEmailTemplate(id: number, data: EmailTemplateUpdateInput) {
+  return request<{ template: EmailTemplate }>(`/admin/email-templates/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteEmailTemplate(id: number) {
+  return request<{ message: string }>(`/admin/email-templates/${id}`, {
+    method: "DELETE",
+  });
+}

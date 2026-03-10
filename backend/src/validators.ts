@@ -40,3 +40,20 @@ export const siteSettingsSchema = z.object({
   support_email:    z.string().email("Invalid email").optional().or(z.literal("")),
   primary_color:    z.string().regex(/^#[0-9a-fA-F]{6}$/, "Must be a valid hex color").optional(),
 });
+
+// ── Email Templates ─────────────────────────────────
+export const emailTemplateSchema = z.object({
+  name:         z.string().min(1).max(100).regex(/^[a-z0-9_]+$/, "Only lowercase letters, digits and underscores"),
+  subject:      z.string().min(1).max(500),
+  html_content: z.string().min(1),
+  text_content: z.string().optional().default(""),
+  variables:    z.array(z.string().max(100)).optional().default([]),
+});
+
+export const emailTemplateUpdateSchema = z.object({
+  name:         z.string().min(1).max(100).regex(/^[a-z0-9_]+$/, "Only lowercase letters, digits and underscores").optional(),
+  subject:      z.string().min(1).max(500).optional(),
+  html_content: z.string().min(1).optional(),
+  text_content: z.string().optional(),
+  variables:    z.array(z.string().max(100)).optional(),
+});

@@ -7,6 +7,7 @@ import authRoutes from "./routes/auth";
 import projectRoutes from "./routes/projects";
 import waitlistRoutes, { adminRouter } from "./routes/waitlist";
 import adminPanelRoutes from "./routes/adminPanel";
+import emailTemplateRoutes from "./routes/emailTemplates";
 import { errorLogger } from "./middleware/errorLogger";
 import { getSiteSettings } from "./services/siteSettings";
 
@@ -58,6 +59,7 @@ app.use("/auth", authLimiter, authRoutes);
 app.use("/projects", projectRoutes);
 app.use("/waitlist", waitlistRoutes);
 app.use("/admin", adminRouter);app.use("/admin/panel", adminPanelRoutes);
+app.use("/admin/email-templates", emailTemplateRoutes);
 // Health check
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
